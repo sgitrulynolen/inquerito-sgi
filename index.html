@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inquérito de Satisfação do Cliente | SGI Truly Nolen</title>
+    <style>
+        :root {
+            --primary-color: #102C57;
+            --accent-color: #3572EF;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dddddd;
+            --success-color: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .instructions {
+            background-color: #eef3fc;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 16px;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fafafa;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #fff;
+        }
+
+        .survey-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .survey-grid th, .survey-grid td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .survey-grid th {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .survey-grid td.center, .survey-grid th.center {
+            text-align: center;
+            width: 10%;
+        }
+
+        .radio-container {
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+            font-size: 16px;
+            user-select: none;
+        }
+
+        .radio-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .checkmark {
+            display: inline-block;
+            height: 18px;
+            width: 18px;
+            background-color: #eee;
+            border-radius: 50%;
+            border: 1px solid #ccc;
+        }
+
+        .radio-container:hover input ~ .checkmark {
+            background-color: #dfdfdf;
+        }
+
+        .radio-container input:checked ~ .checkmark {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .nps-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .nps-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 25px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 11px;
+            color: #888;
+        }
+
+        #success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        #success-message h2 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .survey-grid th:not(:first-child), .survey-grid td:not(:first-child) {
+                padding: 6px;
+            }
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Formulário Ativo -->
+    <div id="survey-form-wrapper">
+        <div class="header">
+            <h1>AVALIAÇÃO DE SATISFAÇÃO DO CLIENTE</h1>
+            <p>Truly Nolen Moçambique — Código: FR-SGI-012</p>
+        </div>
+
+        <div class="instructions">
+            Estimado Cliente, com o objectivo de elevar continuamente a qualidade, segurança e eco-eficiência das nossas operações de Controle de Pragas e Limpeza, pedimos que preencha este breve inquérito digital (Zero Papel).
+            <br><br>
+            <strong>Escala:</strong> 1 (Muito Insatisfeito) a 5 (Muito Satisfeito).
+        </div>
+
+        <!-- Rota Formspree Integrada -->
+        <form id="sgi-survey-form" action="https://formspree.io/f/mlgkwkzl" method="POST" onsubmit="submitForm(event)">
+            
+            <!-- SECÇÃO 1 -->
+            <div class="section-title">1. Dados Gerais (Opcional)</div>
+            <div class="form-group">
+                <label for="client_name">Nome da Empresa / Cliente</label>
+                <input type="text" id="client_name" name="Nome_do_Cliente" placeholder="Ex: Nome da Empresa ou Cliente">
+            </div>
+            <div class="form-group">
+                <label for="service_type">Serviço Principal Contratado</label>
+                <select id="service_type" name="Servico_Contratado">
+                    <option value="">-- Seleccione uma opção --</option>
+                    <option value="Controle de Pragas">Controle de Pragas (Pest Control)</option>
+                    <option value="Desinfecção Técnica">Desinfecção Técnica / Higienização</option>
+                    <option value="Limpeza Geral">Limpeza Geral e Industrial</option>
+                </select>
+            </div>
+
+            <!-- SECÇÃO 2 -->
+            <div class="section-title">2. Serviços Operacionais (Campo)</div>
+            <table class="survey-grid">
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th class="center">1</th>
+                        <th class="center">2</th>
+                        <th class="center">3</th>
+                        <th class="center">4</th>
+                        <th class="center">5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Pontualidade:</strong> Cumprimento dos horários e cronogramas agendados.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Pontualidade" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Pontualidade" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Pontualidade" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Pontualidade" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Pontualidade" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Postura do Técnico:</strong> Apresentação, identificação (crachá), simpatia e postura.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Postura_Tecnico" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Postura_Tecnico" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Postura_Tecnico" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Postura_Tecnico" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Postura_Tecnico" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Eficácia Técnica:</strong> Resolução efectiva do problema de pragas ou qualidade da limpeza.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Eficacia_Tecnica" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Eficacia_Tecnica" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Eficacia_Tecnica" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Eficacia_Tecnica" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Eficacia_Tecnica" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- SECÇÃO 3 -->
+            <div class="section-title">3. Saúde, Segurança e Ambiente (HST)</div>
+            <table class="survey-grid">
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th class="center">1</th>
+                        <th class="center">2</th>
+                        <th class="center">3</th>
+                        <th class="center">4</th>
+                        <th class="center">5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Uso de EPIs:</strong> Utilização correta de máscaras, luvas e uniformes pelos técnicos.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Uso_EPIs" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Uso_EPIs" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Uso_EPIs" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Uso_EPIs" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Uso_EPIs" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Segurança Química:</strong> Cuidados na aplicação de biocidas, sinalização e avisos de segurança.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Seguranca_Quimica" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Seguranca_Quimica" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Seguranca_Quimica" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Seguranca_Quimica" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Seguranca_Quimica" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- SECÇÃO 4 -->
+            <div class="section-title">4. Suporte Comercial e Relatórios</div>
+            <table class="survey-grid">
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th class="center">1</th>
+                        <th class="center">2</th>
+                        <th class="center">3</th>
+                        <th class="center">4</th>
+                        <th class="center">5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Suporte Comercial:</strong> Rapidez e clareza no envio de propostas e orçamentos.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Suporte_Comercial" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Suporte_Comercial" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Suporte_Comercial" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Suporte_Comercial" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Suporte_Comercial" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Envio de Relatórios:</strong> Rapidez e facilidade no acesso aos certificados digitais SGI.</td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Envio_Relatorios" value="1" required><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Envio_Relatorios" value="2"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Envio_Relatorios" value="3"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Envio_Relatorios" value="4"><span class="checkmark"></span></label></td>
+                        <td class="center"><label class="radio-container"><input type="radio" name="Nota_Envio_Relatorios" value="5"><span class="checkmark"></span></label></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- SECÇÃO 5 -->
+            <div class="section-title">5. Recomendação (NPS)</div>
+            <div class="form-group">
+                <label>Recomendaria os serviços da Truly Nolen Moçambique a parceiros ou outras empresas?</label>
+                <div class="nps-group">
+                    <label class="nps-option"><input type="radio" name="Recomendacao_NPS" value="Com certeza absoluta" required> Com certeza absoluta</label>
+                    <label class="nps-option"><input type="radio" name="Recomendacao_NPS" value="Provavelmente sim"> Provavelmente sim</label>
+                    <label class="nps-option"><input type="radio" name="Recomendacao_NPS" value="Nao tenho a certeza / Neutro"> Não tenho a certeza / Neutro</label>
+                    <label class="nps-option"><input type="radio" name="Recomendacao_NPS" value="Provavelmente nao"> Provavelmente não</label>
+                </div>
+            </div>
+
+            <!-- SECÇÃO 6 -->
+            <div class="section-title">6. Comentários e Oportunidades de Melhoria</div>
+            <div class="form-group">
+                <textarea name="Comentarios_Sugestoes" rows="4" placeholder="Indique aqui os pontos fortes, reclamações ou sugestões ecológicas e operacionais..."></textarea>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn-submit">Submeter Avaliação Digital</button>
+        </form>
+    </div>
+
+    <!-- Ecrã de Sucesso (Oculto inicialmente) -->
+    <div id="success-message">
+        <h2>Muito Obrigado pelo seu Feedback!</h2>
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 20px 0;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <p>Os seus dados foram enviados com sucesso para o nosso Sistema de Gestão Integrado (SGI) e já foram encaminhados para análise.</p>
+    </div>
+
+    <div class="footer">
+        Sistema de Gestão Integrado (SGI) — ISO 9001 | ISO 14001 | ISO 45001<br>
+        <strong>Truly Nolen Moçambique — Operações Eco-Eficientes (Paper Free)</strong>
+    </div>
+</div>
+
+<script>
+    function submitForm(event) {
+        event.preventDefault(); // Impede o redirecionamento padrão do Formspree
+        
+        const btn = document.getElementById('submit-btn');
+        const form = event.target;
+        const formData = new FormData(form);
+        
+        // Altera o estado do botão
+        btn.innerText = "A enviar dados...";
+        btn.disabled = true;
+        
+        // Envio Assíncrono via Fetch API
+        fetch(form.action, {
+            method: form.method,
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(response => {
+            if (response.ok) {
+                // Esconde o formulário e mostra a mensagem de sucesso limpa
+                document.getElementById('survey-form-wrapper').style.display = 'none';
+                document.getElementById('success-message').style.display = 'block';
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            } else {
+                alert("Ocorreu um problema no envio. Por favor, tente novamente.");
+                btn.innerText = "Submeter Avaliação Digital";
+                btn.disabled = false;
+            }
+        }).catch(error => {
+            alert("Erro de comunicação com o servidor.");
+            btn.innerText = "Submeter Avaliação Digital";
+            btn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
